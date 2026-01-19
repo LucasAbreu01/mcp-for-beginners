@@ -6,14 +6,11 @@ This module demonstrates how to create a simple MCP server with calculator tools
 that can perform basic arithmetic operations (add, subtract, multiply, divide).
 """
 
-import asyncio
 from mcp.server.fastmcp import FastMCP
-from mcp.server.transports.stdio import serve_stdio
 
 # Create a FastMCP server
 mcp = FastMCP(
-    name="Calculator MCP Server",
-    version="1.0.0"
+    name="Calculator MCP Server"
 )
 
 @mcp.tool()
@@ -45,4 +42,4 @@ def divide(a: float, b: float) -> float:
 
 if __name__ == "__main__":
     # Start the server with stdio transport
-    asyncio.run(serve_stdio(mcp))
+    mcp.run()

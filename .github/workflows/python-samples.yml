@@ -40,6 +40,16 @@ jobs:
              fi
           done
 
+          # Check for tests directory and run pytest if it exists
+          if [ -d "$dir/tests" ]; then
+             echo "Running tests in $dir/tests"
+             pytest "$dir/tests"
+             if [ $? -ne 0 ]; then
+               echo "Tests failed in $dir"
+               exit 1
+             fi
+          fi
+
           # Deactivate and clean up
           deactivate
           rm -rf venv
