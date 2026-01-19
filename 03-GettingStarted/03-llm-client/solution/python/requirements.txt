@@ -1,0 +1,3 @@
+mcp
+azure-ai-inference
+azure-core

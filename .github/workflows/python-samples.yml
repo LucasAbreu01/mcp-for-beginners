@@ -1,0 +1,46 @@
+name: Python Samples CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v3
+      with:
+        python-version: "3.10"
+    - name: Verify Python Samples
+      run: |
+        find . -name "requirements.txt" | while read req_file; do
+          dir=$(dirname "$req_file")
+          echo "--------------------------------------------------"
+          echo "Processing $dir"
+
+          # Create a virtual environment for isolation
+          python -m venv venv
+          source venv/bin/activate
+
+          echo "Installing dependencies from $req_file"
+          pip install -r "$req_file"
+
+          echo "Checking Python files in $dir"
+          # Find python files in the same directory and check syntax
+          find "$dir" -maxdepth 1 -name "*.py" -print0 | while IFS= read -r -d '' py_file; do
+             echo "Checking syntax of $py_file"
+             python -m py_compile "$py_file"
+             if [ $? -ne 0 ]; then
+               echo "Syntax error in $py_file"
+               exit 1
+             fi
+          done
+
+          # Deactivate and clean up
+          deactivate
+          rm -rf venv
+        done
